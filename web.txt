@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Maestro Qori — Servicios</title>
+<style>
+  :root{
+    --bg-dark:#060606;
+    --panel: rgba(10,10,10,0.6);
+    --accent:#d49b0d;
+    --muted:#d8dbe0;
+  }
+  /* page & candle background */
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background-color: #000;
+    color: var(--muted);
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background-image: url("https://images.unsplash.com/photo-1513050893677-53a2f1e1a2f6?q=80&w=2000&auto=format&fit=crop&ixlib=rb-4.0.3&s=8b7a9f9b4b7ef3d5e5a52b8b1c4a6f2b");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+  }
+
+  /* dark overlay so text reads well */
+  .overlay{
+    background: linear-gradient(180deg, rgba(0,0,0,0.6), rgba(0,0,0,0.65));
+    min-height:100vh;
+    padding:28px;
+  }
+
+  .container{
+    max-width:1100px;
+    margin:0 auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border-radius:12px;
+    padding:18px;
+    backdrop-filter: blur(4px);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.7);
+    border: 1px solid rgba(255,255,255,0.03);
+  }
+
+  header{
+    display:flex;
+    gap:18px;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+  }
+
+  .brand {
+    display:flex;
+    gap:14px;
+    align-items:center;
+  }
+  .title-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .title{
+    color: var(--accent);
+    font-size:34px;
+    margin:0;
+    font-weight:800;
+    letter-spacing:1px;
+  }
+  .subtitle{
+    color: #e6e6e6;
+    font-size:14px;
+    margin:0;
+  }
+
+  /* header photo */
+  .photo{
+    width:150px;
+    height:150px;
+    border-radius:12px;
+    overflow:hidden;
+    flex-shrink:0;
+    border: 3px solid rgba(212,155,13,0.18);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+  }
+  .photo img{ width:100%; height:100%; object-fit:cover; display:block; }
+
+  /* whatsapp big with fire */
+  .whatsapp-wrap{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+    min-width:260px;
+  }
+  .whatsapp {
+    position:relative;
+    font-weight:800;
+    font-size:22px;
+    color:#fff;
+    padding:12px 20px;
+    border-radius:999px;
+    background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.08));
+    border: 1px solid rgba(255,255,255,0.04);
+    box-shadow: 0 8px 30px rgba(212,155,13,0.07);
+    z-index:2;
+  }
+
+  /* animated fire around whatsapp */
+  .flames {
+    position:absolute;
+    left:50%;
+    top:50%;
+    transform:translate(-50%,-50%);
+    pointer-events:none;
+    width:100%;
+    height:100%;
+    z-index:1;
+    filter: drop-shadow(0 6px 18px rgba(255,120,0,0.45));
+  }
+  .flame {
+    position:absolute;
+    width:18px;
+    height:36px;
+    background: radial-gradient(circle at 50% 60%, rgba(255,255,255,0.9), rgba(255,200,80,0.9) 10%, rgba(255,120,0,0.95) 40%, rgba(200,50,0,0.85) 70%, rgba(0,0,0,0) 100%);
+    border-radius:50% 50% 40% 40%;
+    opacity:0.9;
+    transform-origin:50% 90%;
+    animation: flicker linear infinite;
+  }
+  .flame:nth-child(1){ left: -18px; top: -8px; animation-duration:1.05s; transform: rotate(-12deg) scale(1.05); }
+  .flame:nth-child(2){ left: 8%; top: -20px; animation-duration:0.9s; }
+  .flame:nth-child(3){ right: -12px; top: -6px; animation-duration:1.15s; transform: rotate(12deg) scale(0.95); }
+  .flame:nth-child(4){ left: 10%; bottom: -14px; animation-duration:1.2s; transform: rotate(8deg) scale(0.9); }
+  .flame:nth-child(5){ right: 6%; bottom: -18px; animation-duration:0.95s; transform: rotate(-8deg) scale(1.1); }
+
+  @keyframes flicker {
+    0%{ transform: scaleY(0.9) translateY(0) rotate(0); opacity:0.85 }
+    50%{ transform: scaleY(1.15) translateY(-6px) rotate(2deg); opacity:1 }
+    100%{ transform: scaleY(0.95) translateY(0) rotate(-1deg); opacity:0.9 }
+  }
+
+  /* layout */
+  .main{
+    display:grid;
+    grid-template-columns: 320px 1fr;
+    gap:18px;
+    margin-top:18px;
+  }
+  .sidebar{
+    padding:12px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.35), rgba(0,0,0,0.3));
+    border:1px solid rgba(255,255,255,0.03);
+  }
+  .service-btn{
+    display:block;
+    width:100%;
+    text-align:left;
+    padding:12px 14px;
+    margin-bottom:10px;
+    border-radius:8px;
+    background:transparent;
+    color:var(--muted);
+    border:1px solid rgba(255,255,255,0.03);
+    cursor:pointer;
+    transition:all .18s ease;
+    font-weight:700;
+  }
+  .service-btn:hover{ transform:translateY(-4px); box-shadow: 0 14px 40px rgba(0,0,0,0.6) }
+  .service-btn.active{ background: rgba(212,155,13,0.12); color: #fff; border-color: rgba(212,155,13,0.2) }
+
+  .detail{
+    padding:16px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(0,0,0,0.28), rgba(0,0,0,0.32));
+    border:1px solid rgba(255,255,255,0.02);
+    max-height:72vh;
+    overflow:auto;
+  }
+  .service-title{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .service-title h3{ margin:0; color:var(--accent); font-size:20px;}
+  .grid-relatos{ margin-top:12px; display:flex; flex-direction:column; gap:12px; }
+
+  .relato{
+    display:flex;
+    gap:12px;
+    align-items:flex-start;
+    padding:12px;
+    border-radius:10px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+    border:1px solid rgba(255,255,255,0.02);
+  }
+  .relato .avatar{ width:96px; height:96px; border-radius:8px; overflow:hidden; flex:0 0 96px; }
+  .relato img{ width:100%; height:100%; object-fit:cover; display:block; }
+  .meta{ color:var(--muted); }
+  .meta .name{ font-weight:800; color:#fff; }
+  .meta .flag{ margin-left:8px; font-size:14px; opacity:0.95; }
+  .meta .text{ margin-top:8px; font-size:15px; line-height:1.55; color:#e9e9ee; text-align:justify; }
+
+  footer{ margin-top:18px; font-size:12px; color:#b9bdc6; text-align:center; padding-bottom:12px }
+
+  @media (max-width:920px){
+    .main{ grid-template-columns: 1fr; }
+    .photo{ width:120px; height:120px; }
+    .whatsapp { font-size:18px; padding:10px 16px; }
+    .flame{ display:none; }
+  }
+</style>
+</head>
+<body>
+  <div class="overlay">
+    <div class="container">
+      <header>
+        <div class="brand">
+          <div class="photo" aria-hidden="true">
+            <img id="headerPhoto" alt="Foto Maestro Qori">
+          </div>
+          <div class="title-wrap">
+            <h1 class="title">MAESTRO QORI</h1>
+            <div class="subtitle">20 años de experiencia como brujo pactado en Huancabamba</div>
+          </div>
+        </div>
+
+        <div class="whatsapp-wrap" aria-label="Contacto WhatsApp">
+          <div style="position:relative;">
+            <div class="flames" aria-hidden="true">
+              <div class="flame"></div>
+              <div class="flame"></div>
+              <div class="flame"></div>
+              <div class="flame"></div>
+              <div class="flame"></div>
+            </div>
+            <div class="whatsapp">📞 +51 907544875</div>
+          </div>
+          <div style="font-size:12px;color:var(--muted)">Haz clic para abrir WhatsApp</div>
+        </div>
+      </header>
+
+      <div class="main" role="main">
+        <aside class="sidebar" aria-label="Servicios">
+          <button class="service-btn active" data-service="amarres">Amarres de Amor</button>
+          <button class="service-btn" data-service="sexuales">Amarres Sexuales</button>
+          <button class="service-btn" data-service="retorno">Retorno</button>
+          <button class="service-btn" data-service="dominio">Dominio</button>
+          <button class="service-btn" data-service="alejamiento">Alejamiento</button>
+          <button class="service-btn" data-service="pactos">Pactos con Lucifer</button>
+          <div style="margin-top:12px;font-size:13px;color:var(--muted)">Selecciona un servicio para ver testimonios.</div>
+        </aside>
+
+        <section class="detail" id="detail" aria-live="polite">
+          <div class="service-title">
+            <h3 id="serviceName">Amarres de Amor</h3>
+            <div style="font-size:13px;color:var(--muted)">6 relatos de muestra</div>
+          </div>
+
+          <div class="grid-relatos" id="gridRelatos">
+            <!-- testimonios inyectados por JS -->
+          </div>
+        </section>
+      </div>
+
+    </div>
+  </div>
+
+<script>
+/* ---------- Header photo fallback loader ---------- */
+(function loadHeaderPhoto(){
+  const img = document.getElementById('headerPhoto');
+  const candidates = [
+    './WhatsApp Image 2025-09-25 at 9.19.16 PM.jpeg',
+    './WhatsApp%20Image%202025-09-25%20at%209.19.16%20PM.jpeg',
+    './mi_foto.jpg',
+    './mi_foto.jpeg',
+    'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3d0f7f4a4f8e1f2e0b0c5c6a2b8a0b6d' // fallback
+  ];
+  let i=0;
+  function tryNext(){
+    if(i>=candidates.length){ img.src=candidates[candidates.length-1]; return; }
+    img.onerror = ()=>{ i++; tryNext(); }
+    img.src = candidates[i];
+  }
+  tryNext();
+})();
+
+/* ---------- Stock images (Unsplash) by country + flags ---------- */
+const flags = {
+  "Perú":"🇵🇪", "España":"🇪🇸", "México":"🇲🇽", "El Salvador":"🇸🇻",
+  "Chile":"🇨🇱","Bolivia":"🇧🇴","USA":"🇺🇸","Francia":"🇫🇷"
+};
+function unsplashPortrait(country, seed){
+  // Use unsplash search to get varied portraits; size 600x600
+  const q = encodeURIComponent(country + ' portrait face person');
+  return `https://source.unsplash.com/600x600/?${q}&sig=${Math.abs(hashCode(country) + seed)}`;
+}
+function hashCode(str){ let h=0; for(let i=0;i<str.length;i++){ h = ((h<<5)-h)+str.charCodeAt(i); h |= 0; } return h; }
+
+/* ---------- Long-form (detailed) fictional testimonials for each service ---------- */
+const services = {
+  amarres: [
+    { name:"María Aguilar", country:"Perú", text:
+      "Hace casi dos años sufrí una separación inesperada. La distancia y los malentendidos fueron alimentando resentimiento y frialdad. Después de consultar con el Maestro Qori, decidí intentarlo con una intervención respetuosa: no fue una promesa de resultados instantáneos, sino un proceso que incluyó ceremonias, trabajo energético y consejos para recomponer la comunicación. Con el tiempo, mi ex mostró apertura, regresó con humildad y, más importante, ambos nos comprometimos a terapia de pareja y a reconstruir la confianza. Hoy nuestra relación es consciente y más profunda; lo que me dio el Maestro fue la guía para volver a encontrarnos con responsabilidad."},
+    { name:"Carlos Méndez", country:"México", text:
+      "Vivimos en una relación marcada por la distancia y la indiferencia. Intentamos todo, pero la ruptura fue inevitable. Decidí pedir ayuda porque sentía que aún había amor, solo que no sabíamos canalizarlo. El proceso de amarres fue complementado con ejercicios prácticos para mejorar comunicación y respeto. No fue magia al instante: fue un tejido gradual de acciones y cambios. Hoy mi pareja y yo trabajamos en nuestras fallas y agradezco el acompañamiento para reencontrarnos sin imposiciones."},
+    { name:"Laura Ruiz", country:"España", text:
+      "Viajé a consultar porque quería una intervención seria, nada sensacionalista. El Maestro explicó objetivos, tiempos y restricciones: todo con claridad. Se combinó un trabajo ritual con recomendaciones concretas (límites, diálogo, y cambios personales). El resultado no fue solo el regreso, sino que la relación tiene ahora una base más honesta. Agradezco la seriedad y la contención que ofreció el proceso."},
+    { name:"José Hernández", country:"Chile", text:
+      "La traición dejó una herida profunda; pensé que era el final. Me guiaron para sanar primero mis emociones y luego para restaurar el vínculo de forma segura. Hubo señales, conversaciones y una segunda oportunidad que no se aprovechó por impulso, sino con intención. El resultado fue un reencuentro maduro que nos permitió decidir con libertad si seguir juntos; hoy decidimos seguir y reconstruir."},
+    { name:"Claudia Vega", country:"Bolivia", text:
+      "Sufrí mucho tiempo en silencio. La intervención me ayudó a recuperar voz y a atraer el reencuentro desde la honestidad. Lo que valoré fue que no se trató de forzar, sino de crear condiciones para una reconexión consciente. La persona volvió abierta al diálogo y con voluntad de cambio. Estoy en paz con la decisión y agradecida por el acompañamiento."},
+    { name:"Michael Johnson", country:"USA", text:
+      "Vine escéptico desde Estados Unidos y con un corazón cansado. Me sorprendió la profundidad del trabajo: no fue un ritual vacío sino una atención a los detalles emocionales. Con el paso de semanas aparecieron oportunidades para hablar y decidir. Hoy estamos en un proyecto común y valoro la claridad y la responsabilidad que marcó todo el proceso."}
+  ],
+  sexuales: [
+    { name:"Ana Torres", country:"Perú", text:
+      "La intimidad se había convertido en fuente de ansiedad y pérdida de autoestima. El proceso combinó trabajo energético con ejercicios prácticos de comunicación corporal y emocional. Se trabajó la raíz: traumas, inseguridades, y expectativas. Poco a poco recuperamos confianza y descubrímos nuevas formas de placer y cercanía. Hoy, mi relación íntima es más abierta, honesta y gozosa."},
+    { name:"Diego Ramírez", country:"México", text:
+      "No era solo una cuestión física, era el miedo al juicio y la falta de diálogo. El Maestro ofreció prácticas para reencontrar la confianza y una guía para reconstruir la conexión. Con tiempo, las barreras cayeron y el deseo volvió con naturalidad; la experiencia fue integral y respetuosa."},
+    { name:"Sofía Martín", country:"España", text:
+      "Sentía vergüenza y el proceso fue una guía para transformar esa vergüenza en curiosidad y cuidado. Aprendimos técnicas para comunicarnos en la intimidad y soltar expectativas rígidas. Los cambios fueron graduales pero sustanciales: más placer, más risa y menos presión."},
+    { name:"Ricardo López", country:"El Salvador", text:
+      "El trabajo me brindó herramientas para reenfocar la sexualidad como un espacio de confianza. No hubo atajos mágicos, sino práctica, diálogo y acompañamiento. El cambio fue notorio y duradero."},
+    { name:"Marisol Peña", country:"Chile", text:
+      "La rutina y la falta de conexión química nos había alejado. Con el apoyo recibido, recuperamos la chispa a través de ejercicios emocionales y rituales simbólicos que nos ayudaron a soltar tensiones. Hoy exploramos con más libertad y ternura."},
+    { name:"Carlos Pérez", country:"Bolivia", text:
+      "Aprendimos que la intimidad requiere cuidado diario. El proceso permitió derribar miedos y construir confianza; los resultados se notaron en la calidad de nuestro vínculo y la seguridad que sentimos uno con otro."}
+  ],
+  retorno: [
+    { name:"Mariana Soto", country:"Perú", text:
+      "Mi pareja se fue sin explicar y el vacío fue enorme. Buscaba más que un regreso: quería un reencuentro con sentido. El trabajo ayudó a crear condiciones para que la otra persona reevaluara lo sucedido, aparecieran conversaciones sinceras y se volviera posible una verdadera reconciliación. Hoy estamos reconstruyendo con transparencia."},
+    { name:"Fernando Cruz", country:"México", text:
+      "Recibir la noticia de que quería volver fue difícil de creer; el proceso me mostró que lo importante es cómo se vuelve. Hubo arrepentimiento real y voluntad de cambiar. El trabajo facilitó esa reflexión y hoy ambos estamos más conscientes."},
+    { name:"Elena Ruiz", country:"España", text:
+      "No buscaba manipular, sino entender si había posibilidad de restaurar lo perdido. El proceso indujo una revisión profunda en la otra persona y abrió la puerta a un reencuentro honesto y sin imposiciones."},
+    { name:"Juan Castillo", country:"Chile", text:
+      "El retorno llegó como una segunda oportunidad para hacerlo mejor. El acompañamiento fue claro en no repetir errores y en poner límites saludables; así la reconciliación pudo sostenerse."},
+    { name:"Patricia Rojas", country:"Bolivia", text:
+      "El retorno implicó trabajo personal de ambas partes. La intervención facilitó la reflexión y el diálogo necesario para no caer en los mismos patrones."},
+    { name:"Anna Martin", country:"Francia", text:
+      "Lo que busqué no fue solo que volviera, sino que llegara con responsabilidad. Encontré una guía que priorizó la integridad; hoy compartimos una relación con más cuidado y compromiso."}
+  ],
+  dominio: [
+    { name:"Luis Ortega", country:"Perú", text:
+      "Quería recuperar presencia y coherencia en una relación donde me sentía desvalorado. El proceso ayudó a establecer límites claros y a fortalecer la autoestima; el resultado fue más respeto mutuo y una convivencia más equilibrada."},
+    { name:"Rosa Delgado", country:"México", text:
+      "El enfoque fue siempre ético: no imponer, sino reafirmar posición con empatía. Aprendí a liderar desde la escucha y la firmeza; la dinámica de pareja mejoró notablemente."},
+    { name:"Miguel Alvarez", country:"España", text:
+      "No se trató de controlar para dominar, sino de recuperar autoridad personal. El trabajo fue de crecimiento y se reflejó en decisiones más sanas para ambos."},
+    { name:"Sergio Gómez", country:"El Salvador", text:
+      "Recuperé orden y presencia sin sacrificar el cariño. Fue un proceso responsable y respetuoso."},
+    { name:"Isabel Cruz", country:"Chile", text:
+      "Lo que cambió fue la calidad del trato: más escucha y límites claros. Gracias a ello la relación encontró un nuevo equilibrio."},
+    { name:"Valeria Sánchez", country:"USA", text:
+      "Me ayudó a alinear palabras y acciones; eso se tradujo en mayor estabilidad y confianza mutua."}
+  ],
+  alejamiento: [
+    { name:"Rocío Paredes", country:"Perú", text:
+      "Era necesario protegernos de una influencia tóxica. El procedimiento se centró en proteger y crear distancia sin causar daño. Hoy vivo más tranquila y segura."},
+    { name:"Andrés Molina", country:"México", text:
+      "Necesitábamos espacio para sanar y lo conseguimos. El retiro de esa influencia mejoró nuestra convivencia y bienestar."},
+    { name:"Beatriz López", country:"España", text:
+      "La intervención fue respetuosa y efectiva: recuperé paz y pude reconstruir mi vida con menos interferencias."},
+    { name:"Carlos Vega", country:"Chile", text:
+      "La familia dejó de sentir tensión y el hogar recuperó calma. Fue un trabajo serio y con resultados."},
+    { name:"Juana Flores", country:"Bolivia", text:
+      "Logré distanciarme y empezar a sanar. El proceso fue gradual y cuidadoso."},
+    { name:"Luis Brown", country:"USA", text:
+      "La intervención fue protectora y orientada al bienestar; respetaron límites y objetivos."}
+  ],
+  pactos: [
+    { name:"Marcos Peña", country:"Perú", text:
+      "Buscaba claridad y fuerza para tomar decisiones determinantes. El proceso fue ceremonial y muy reflexivo: no promesas fáciles, sino un camino simbólico que me llevó a asumir compromisos reales con mis metas."},
+    { name:"Sofía Navarro", country:"México", text:
+      "Encontré en la ceremonia una forma de responsabilizarme con mis deseos. Fue un impulso simbólico que me ayudó a actuar con más valentía."},
+    { name:"Hugo Martinez", country:"España", text:
+      "Fue una experiencia interior y simbólica que marcó un antes y después en mi actitud hacia los proyectos que quería realizar."},
+    { name:"Camila Ríos", country:"Chile", text:
+      "La ceremonia no fue un atajo: fue un llamado a la coherencia entre intención y acción. Gracias por la seriedad del trabajo."},
+    { name:"Fernando Soto", country:"El Salvador", text:
+      "Me ayudó a clarificar prioridades y a comprometerme con un plan de acción. Fue un proceso con contenido y responsabilidad."},
+    { name:"Élodie Laurent", country:"Francia", text:
+      "Lo percibí como una ceremonia de compromiso personal. Salí con más convicción para llevar adelante mis objetivos."}
+  ]
+};
+
+/* ---------- Render function: inject testimonials and real-looking stock photos ---------- */
+function renderService(key){
+  const title = document.getElementById('serviceName');
+  const grid = document.getElementById('gridRelatos');
+  const labelMap = {
+    amarres:"Amarres de Amor",
+    sexuales:"Amarres Sexuales",
+    retorno:"Retorno",
+    dominio:"Dominio",
+    alejamiento:"Alejamiento",
+    pactos:"Pactos con Lucifer"
+  };
+  title.textContent = labelMap[key] || key;
+  grid.innerHTML = '';
+  const list = services[key] || [];
+  list.forEach((r, idx) => {
+    const div = document.createElement('div');
+    div.className = 'relato';
+    const imgUrl = unsplashPortrait(r.country, idx + 3);
+    div.innerHTML = `
+      <div class="avatar"><img src="${imgUrl}" alt="${r.name}"></div>
+      <div class="meta">
+        <div><span class="name">${r.name}</span><span class="flag">${flags[r.country] ? ' ' + flags[r.country] + ' ' + r.country : ''}</span></div>
+        <div class="text">${r.text}</div>
+      </div>
+    `;
+    grid.appendChild(div);
+  });
+}
+
+/* ---------- sidebar interactions ---------- */
+document.querySelectorAll('.service-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.service-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const svc = btn.getAttribute('data-service');
+    renderService(svc);
+  });
+});
+
+/* initial */
+renderService('amarres');
+</script>
+</body>
+</html>
